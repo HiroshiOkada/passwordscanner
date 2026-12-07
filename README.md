@@ -13,8 +13,11 @@ python3 -m passwordscanner src --exclude fixtures --unexclude dist
 python3 -m passwordscanner . --config .passwordscanner.json
 python3 -m passwordscanner . --show-match
 python3 -m passwordscanner . --format json
+uvx git+https://github.com/HiroshiOkada/passwordscanner
 python3 -m unittest discover -s tests -v
 ```
+
+`uvx` に Git URL だけを渡すと、プロジェクト名 `passwordscanner` と同じコンソールスクリプトを起動する。URL のあとにコマンド名は要らない。引数は `python3 -m passwordscanner` と同じ。名前が違うコマンドを選ぶときは `uvx --from <URL> <コマンド>` を使う。
 
 終了コードは、検出なしが `0`、検出ありが `1`、パスや設定のエラーが `2`。
 

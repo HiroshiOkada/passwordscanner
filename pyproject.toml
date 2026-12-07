@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "passwordscanner"
+version = "0.1.0"
+description = "指定したディレクトリにパスワードやパスフレーズ等が含まれていないかチェックする。"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Hiroshi Okada" }]
+keywords = ["password", "passphrase", "scanner"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.scripts]
+passwordscanner = "passwordscanner.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["passwordscanner"]

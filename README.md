@@ -12,6 +12,7 @@ python3 -m passwordscanner .
 python3 -m passwordscanner src --exclude fixtures --unexclude dist
 python3 -m passwordscanner . --config .passwordscanner.json
 python3 -m passwordscanner . --show-match
+python3 -m passwordscanner . --first-per-file
 python3 -m passwordscanner . --format json
 uvx git+https://github.com/HiroshiOkada/passwordscanner
 python3 -m unittest discover -s tests -v
@@ -21,7 +22,7 @@ python3 -m unittest discover -s tests -v
 
 終了コードは、検出なしが `0`、検出ありが `1`、パスや設定のエラーが `2`。
 
-既定の出力は `パス:行:列: [ルール] 伏せ字 (len 長さ)`。12 文字未満は両端 1 文字、それ以上は両端 2 文字だけ残し、真ん中は `***` にする。全文は `--show-match` のときだけ出す。
+既定の出力は `パス:行:列: [ルール] 伏せ字 (len 長さ)`。12 文字未満は両端 1 文字、それ以上は両端 2 文字だけ残し、真ん中は `***` にする。全文は `--show-match` のときだけ出す。`--first-per-file` を付けると、各ファイルで最初に見つかった 1 件だけを出す。付けないときは、そのファイルの検出をすべて出す。標準エラーの件数も、出した行の数になる。
 
 ```text
 notes.txt:3:7: [embedded-symbol] a***g (len 8)

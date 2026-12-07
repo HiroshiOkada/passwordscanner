@@ -119,6 +119,46 @@ class CliTests(unittest.TestCase):
             revealed = json.loads(shown.stdout)
             self.assertEqual(revealed[0]["match"], SECRET)
 
+    def test_first_per_file_prints_only_the_earliest_hit(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            write(
+                os.path.join(root, "a.txt"),
+                f"{SECRET}\npassword1\n",
+            )
+            write(os.path.join(root, "b.txt"), "password1\n")
+            common = [sys.executable, "-m", "passwordscanner", root, "--format", "json"]
+            cwd = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+            everything = subprocess.run(
+                common,
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(everything.returncode, 1, everything.stderr)
+            all_hits = json.loads(everything.stdout)
+            self.assertEqual(
+                [(hit["path"], hit["line"]) for hit in all_hits],
+                [("a.txt", 1), ("a.txt", 2), ("b.txt", 1)],
+            )
+            self.assertIn("3 件", everything.stderr)
+
+            limited = subprocess.run(
+                [*common, "--first-per-file"],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(limited.returncode, 1, limited.stderr)
+            kept = json.loads(limited.stdout)
+            self.assertEqual(
+                [(hit["path"], hit["line"]) for hit in kept],
+                [("a.txt", 1), ("b.txt", 1)],
+            )
+            self.assertIn("2 件", limited.stderr)
+
     def test_clean_tree_exits_zero(self) -> None:
         with tempfile.TemporaryDirectory() as root:
             write(os.path.join(root, "note.txt"), "ordinary wonderful language\n")

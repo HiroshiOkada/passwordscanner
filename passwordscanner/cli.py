@@ -46,6 +46,11 @@ def build_parser() -> argparse.ArgumentParser:
         help="デバッグ用に一致した文字列そのものを表示する（既定は伏せ字）",
     )
     parser.add_argument(
+        "--first-per-file",
+        action="store_true",
+        help="各ファイルの最初の検出だけを表示する（既定はすべて）",
+    )
+    parser.add_argument(
         "--format",
         choices=("text", "json"),
         default="text",
@@ -83,6 +88,8 @@ def main(argv: list[str] | None = None) -> int:
         max_bytes=args.max_bytes,
         show_match=args.show_match,
     )
+    if args.first_per_file:
+        hits = _first_per_file(hits)
     if args.format == "json":
         json.dump(
             [_hit_dict(hit) for hit in hits],
@@ -100,6 +107,18 @@ def main(argv: list[str] | None = None) -> int:
             )
     print(f"{len(hits)} 件", file=sys.stderr)
     return 1 if hits else 0
+
+
+def _first_per_file(hits: list[Hit]) -> list[Hit]:
+    """Keep the earliest hit in each file. Scan order is the file order."""
+    seen: set[str] = set()
+    kept: list[Hit] = []
+    for hit in hits:
+        if hit.path in seen:
+            continue
+        seen.add(hit.path)
+        kept.append(hit)
+    return kept
 
 
 def _hit_dict(hit: Hit) -> dict[str, object]:

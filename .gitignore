@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Sample clones used to check heuristics. Keep the notes, not the clones.
+/samples/*
+!/samples/NOTES.md
